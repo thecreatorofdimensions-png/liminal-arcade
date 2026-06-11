@@ -2,6 +2,6 @@
 - Current milestone: Milestone 1: Core System and Infrastructure
 - Working now: Initializing metadata and local server setup.
 - Broken now: None.
-- Next action (one step only): Create local Ruby web server.
+- Next action (one step only): Create local Node.js web server.
 - Last QA pass: None.
 - Last security pass: None.

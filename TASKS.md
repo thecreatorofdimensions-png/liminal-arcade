@@ -1,5 +1,5 @@
 ## Milestone 1: Core System and Infrastructure
-- [ ] Create Ruby server script (`server.rb`)
+- [ ] Create Node.js server script (`server.js`)
 - [ ] Setup folder structure (`public/css/`, `public/js/`, `public/assets/`, `public/games/`)
 - [ ] Generate visual assets using `generate_image`
 

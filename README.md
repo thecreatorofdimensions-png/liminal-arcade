@@ -5,12 +5,12 @@ A Liminal Space-themed web arcade containing weirdcore games, high-score leaderb
 ## How to Run It
 1. Start the local server by running:
    ```bash
-   ruby server.rb
+   node server.js
    ```
 2. Open your web browser and navigate to `http://localhost:8000`.
 
 ## Main Folders/Files
-- `server.rb`: Local Ruby web server.
+- `server.js`: Local Node.js web server (zero dependencies).
 - `public/`: Web assets, styling, and game pages.
   - `index.html`: Main Arcade homepage.
   - `css/style.css`: Liminal design system and styling.
