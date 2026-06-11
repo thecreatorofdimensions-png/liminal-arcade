@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EyesYo — Weirdcore Tic-Tac-Toe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="game.css">
+  <script>
+    // Pre-process eye and ear images: remove white background before first paint
+    (function() {
+      function removeWhiteBg(src, selector) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          var d = imageData.data;
+          for (var i = 0; i < d.length; i += 4) {
+            if (d[i] > 240 && d[i+1] > 240 && d[i+2] > 240) {
+              d[i+3] = 0;
+            }
+          }
+          ctx.putImageData(imageData, 0, 0);
+          var dataUrl = canvas.toDataURL('image/png');
+          var style = document.createElement('style');
+          style.textContent = selector + ' { background-image: url("' + dataUrl + '") !important; }';
+          document.head.appendChild(style);
+        };
+        img.src = src;
+      }
+      removeWhiteBg('../../assets/weirdcore_eye.png?v=4', '.symbol-eye');
+      removeWhiteBg('../../assets/dismembered_ear.png?v=4', '.symbol-ear');
+    })();
+  </script>
+</head>
+<body>
+  <div class="crt-overlay"></div>
+
+  <div class="game-container">
+    <!-- Header -->
+    <header class="game-header">
+      <h1 class="logo-text">EYESYO</h1>
+      <button class="btn btn-secondary" onclick="backToArcade()">BACK TO ARCADE</button>
+    </header>
+
+    <!-- Bezel Game View Screen -->
+    <div class="game-screen-bezel">
+      <div class="scanlines"></div>
+
+      <!-- Title View -->
+      <div id="titleView" class="screen-view active">
+        <h2 class="view-title">THE CONCRETE SLAB</h2>
+        <div class="instructions-panel">
+          <h3>HOW TO PLAY:</h3>
+          <ul>
+            <li>You play as the Weirdcore Eye (X).</li>
+            <li>The silent entity plays as the Dismembered Ear (O).</li>
+            <li>Take turns placing symbols on the concrete 3x3 grid.</li>
+            <li>Align three Eyes in a row (horizontal, vertical, or diagonal) to win.</li>
+            <li>Build your winning streak. A loss will break the streak!</li>
+          </ul>
+        </div>
+        <div class="best-score-display" id="bestStreakDisplay">
+          BEST STREAK: --
+        </div>
+        <button class="btn btn-glow btn-start" onclick="startGame()">PLAY GAME</button>
+      </div>
+
+      <!-- Play View -->
+      <div id="playView" class="screen-view">
+        <div class="hud">
+          <div class="hud-item">STREAK: <span id="streakVal">0</span></div>
+          <div class="hud-item text-flicker" id="entityStatus">YOUR TURN</div>
+        </div>
+
+        <div class="board-container">
+          <div class="tic-tac-grid" id="ticTacGrid">
+            <!-- 9 cells -->
+            <div class="board-cell" data-index="0"></div>
+            <div class="board-cell" data-index="1"></div>
+            <div class="board-cell" data-index="2"></div>
+            <div class="board-cell" data-index="3"></div>
+            <div class="board-cell" data-index="4"></div>
+            <div class="board-cell" data-index="5"></div>
+            <div class="board-cell" data-index="6"></div>
+            <div class="board-cell" data-index="7"></div>
+            <div class="board-cell" data-index="8"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over View -->
+      <div id="gameOverView" class="screen-view">
+        <h2 class="view-title text-flicker" id="resultTitle">STREAK BROKEN</h2>
+        <div class="game-over-summary">
+          <p>FINAL STREAK</p>
+          <h3 class="final-score" id="finalStreakVal">0</h3>
+          <p class="score-status" id="scoreStatusVal">Submitting record...</p>
+        </div>
+        <div class="game-over-actions">
+          <button class="btn btn-glow" onclick="restartGame()">PLAY AGAIN</button>
+          <button class="btn btn-secondary" onclick="backToArcade()">BACK TO ARCADE</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

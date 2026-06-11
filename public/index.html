@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcadia — Liminal Web Arcade</title>
+  <!-- Google Fonts: Share Tech Mono and Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- CRT Scanline Overlay -->
+  <div class="crt-overlay"></div>
+
+  <!-- Ambient Humming Audio Control -->
+  <div class="ambient-control" id="ambientToggle" title="Toggle Fluorescent Hum">
+    <div class="hum-icon"></div>
+    <span class="hum-text">HUM: OFF</span>
+  </div>
+
+  <div class="arcade-container">
+    <!-- Ceiling with Glowing Light Panels -->
+    <header class="ceiling-lights">
+      <div class="light-panel flicker-slow"></div>
+      <div class="light-panel"></div>
+      <div class="light-panel flicker-fast"></div>
+      <div class="light-panel"></div>
+    </header>
+
+    <!-- Main Arcade Content -->
+    <main class="arcade-floor">
+      <!-- Top Bar / User Profile -->
+      <section class="top-nav">
+        <h1 class="logo-text">ARCADIA</h1>
+        <div class="user-panel" id="userPanel">
+          <!-- Populated by JS -->
+          <button class="btn btn-primary" onclick="openAuthModal('login')">LOGIN</button>
+          <button class="btn btn-secondary" onclick="openAuthModal('register')">REGISTER</button>
+        </div>
+      </section>
+
+      <!-- Welcome Banner -->
+      <section class="hero-section">
+        <p class="subtitle">A quiet corridor of digital remnants.</p>
+      </section>
+
+      <!-- Game Grid -->
+      <section class="game-showcase">
+        <h2 class="section-title">Select a Cabinet</h2>
+        <div class="game-grid">
+          
+          <!-- FlowersYo Cabinet -->
+          <div class="game-card">
+            <div class="card-screen">
+              <div class="card-preview poppy-preview"></div>
+              <div class="scanlines"></div>
+            </div>
+            <div class="card-info">
+              <h3 class="game-title">FlowersYo</h3>
+              <p class="game-desc">A surreal Whack-a-Mole variant. Slap pixelated poppies popping out of the grass using a photorealistic detached hand.</p>
+              <button class="btn btn-glow btn-play" onclick="launchGame('flowersyo')">PLAY</button>
+            </div>
+          </div>
+
+          <!-- EyesYo Cabinet -->
+          <div class="game-card">
+            <div class="card-screen">
+              <div class="card-preview eye-preview"></div>
+              <div class="scanlines"></div>
+            </div>
+            <div class="card-info">
+              <h3 class="game-title">EyesYo</h3>
+              <p class="game-desc">Weirdcore Tic-Tac-Toe. Face a silent entity on a concrete slab grid. Place surreal eyes (X) against dismembered ears (O).</p>
+              <button class="btn btn-glow btn-play" onclick="launchGame('eyesyo')">PLAY</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Leaderboards -->
+      <section class="leaderboard-section">
+        <h2 class="section-title">Leaderboards</h2>
+        <div class="leaderboard-tabs">
+          <button class="tab-btn active" onclick="switchLeaderboard('flowersyo')">FlowersYo Highscores</button>
+          <button class="tab-btn" onclick="switchLeaderboard('eyesyo')">EyesYo Streak Records</button>
+        </div>
+        <div class="table-container">
+          <table class="brutalist-table" id="leaderboardTable">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Score</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <!-- Loaded dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Concrete Columns Decoration -->
+    <div class="pillar pillar-left"></div>
+    <div class="pillar pillar-right"></div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-overlay" id="authModal">
+    <div class="brutalist-modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">LOGIN</h3>
+        <button class="close-btn" onclick="closeAuthModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="authForm" onsubmit="handleAuthSubmit(event)">
+          <div class="form-group">
+            <label for="username">USERNAME</label>
+            <input type="text" id="username" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="password">PASSWORD</label>
+            <input type="password" id="password" required>
+          </div>
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-glow" id="submitBtn">SUBMIT</button>
+            <p class="toggle-text" id="toggleModalText" onclick="toggleAuthMode()">Don't have an account? Register</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    // Audio Context Humming Simulator
+    let audioCtx = null;
+    let humOsc = null;
+    let humGain = null;
+    let lightGain = null;
+    let lfo = null;
+    let isHumming = false;
+
+    document.getElementById('ambientToggle').addEventListener('click', function() {
+      if (!isHumming) {
+        startHum();
+      } else {
+        stopHum();
+      }
+    });
+
+    function startHum() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        
+        // Resume if suspended (browser security policy)
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        // Low hum oscillator (60Hz AC electrical hum)
+        humOsc = audioCtx.createOscillator();
+        humOsc.type = 'sawtooth';
+        humOsc.frequency.setValueAtTime(60, audioCtx.currentTime);
+
+        // Low-pass filter to make it a deep, soothing buzz
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(90, audioCtx.currentTime);
+
+        // Gain node for hum volume (very soft)
+        humGain = audioCtx.createGain();
+        humGain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+
+        // Light flickering modulation (LFO)
+        lfo = audioCtx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(8, audioCtx.currentTime); // 8Hz flicker speed
+
+        lightGain = audioCtx.createGain();
+        lightGain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+
+        // Connect LFO to hum volume to simulate slight electrical unstable fluctuations
+        lfo.connect(lightGain);
+        lightGain.connect(humGain.gain);
+        
+        // Connections
+        humOsc.connect(filter);
+        filter.connect(humGain);
+        humGain.connect(audioCtx.destination);
+
+        // Start oscillators
+        humOsc.start();
+        lfo.start();
+
+        isHumming = true;
+        document.getElementById('ambientToggle').classList.add('hum-active');
+        document.querySelector('.hum-text').innerText = 'HUM: ON';
+      } catch (e) {
+        console.error('Failed to initialize audio hum context:', e);
+      }
+    }
+
+    function stopHum() {
+      if (humOsc) {
+        try { humOsc.stop(); } catch(e){}
+        humOsc = null;
+      }
+      if (lfo) {
+        try { lfo.stop(); } catch(e){}
+        lfo = null;
+      }
+      isHumming = false;
+      document.getElementById('ambientToggle').classList.remove('hum-active');
+      document.querySelector('.hum-text').innerText = 'HUM: OFF';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+- Goal today: Setup infrastructure, design layout, simulated JWT auth, and complete FlowersYo and EyesYo games.
+- Current milestone: Milestone 1: Core System and Infrastructure
+- Working now: Initializing metadata and local server setup.
+- Broken now: None.
+- Next action (one step only): Create local Ruby web server.
+- Last QA pass: None.
+- Last security pass: None.

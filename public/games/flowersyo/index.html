@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlowersYo — Whack-a-Poppy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="game.css">
+  <script>
+    // Pre-process poppy image: remove white background before first paint
+    (function() {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        var d = imageData.data;
+        for (var i = 0; i < d.length; i += 4) {
+          if (d[i] > 240 && d[i+1] > 240 && d[i+2] > 240) {
+            d[i+3] = 0; // make near-white pixels transparent
+          }
+        }
+        ctx.putImageData(imageData, 0, 0);
+        var dataUrl = canvas.toDataURL('image/png');
+        var style = document.createElement('style');
+        style.textContent = '.mole-poppy { background-image: url("' + dataUrl + '") !important; }';
+        document.head.appendChild(style);
+      };
+      img.src = '../../assets/poppy_pixel.png?v=4';
+    })();
+  </script>
+</head>
+<body class="game-body">
+  <div class="crt-overlay"></div>
+
+
+
+  <div class="game-container">
+    <!-- Header info -->
+    <header class="game-header">
+      <h1 class="logo-text">FLOWERSYO</h1>
+      <button class="btn btn-secondary" onclick="backToArcade()">BACK TO ARCADE</button>
+    </header>
+
+    <!-- Game Card screen wrapper -->
+    <div class="game-screen-bezel">
+      <div class="scanlines"></div>
+      
+      <!-- Title Screen View -->
+      <div id="titleView" class="screen-view active">
+        <h2 class="view-title">THE POPPY MEADOW</h2>
+        <div class="instructions-panel">
+          <h3>HOW TO PLAY:</h3>
+          <ul>
+            <li>Move your hand cursor across the meadow grid.</li>
+            <li>Click left mouse button to slap the pixelated poppies.</li>
+            <li>Slap as many as you can before the 30-second timer expires.</li>
+            <li>Do not let them fade away, or you will lose points!</li>
+          </ul>
+        </div>
+        <div class="best-score-display" id="bestScoreDisplay">
+          BEST SCORE: --
+        </div>
+        <button class="btn btn-glow btn-start" onclick="startGame()">PLAY GAME</button>
+      </div>
+
+      <!-- Play Field View -->
+      <div id="playView" class="screen-view">
+        <div class="hud">
+          <div class="hud-item">TIME: <span id="timeVal">30</span>s</div>
+          <div class="hud-item">SCORE: <span id="scoreVal">0</span></div>
+        </div>
+        
+        <div class="meadow-grid" id="meadowGrid">
+          <!-- 3x3 Grid of Grass Tiles -->
+          <div class="grid-hole" data-index="0"><div class="mole-poppy"></div></div>
+          <div class="grid-hole" data-index="1"><div class="mole-poppy"></div></div>
+          <div class="grid-hole" data-index="2"><div class="mole-poppy"></div></div>
+          <div class="grid-hole" data-index="3"><div class="mole-poppy"></div></div>
+          <div class="grid-hole" data-index="4"><div class="mole-poppy"></div></div>
+          <div class="grid-hole" data-index="5"><div class="mole-poppy"></div></div>
+          <div class="grid-hole" data-index="6"><div class="mole-poppy"></div></div>
+          <div class="grid-hole" data-index="7"><div class="mole-poppy"></div></div>
+          <div class="grid-hole" data-index="8"><div class="mole-poppy"></div></div>
+        </div>
+      </div>
+
+      <!-- Game Over View -->
+      <div id="gameOverView" class="screen-view">
+        <h2 class="view-title text-flicker">MEADOW QUIETED</h2>
+        <div class="game-over-summary">
+          <p>FINAL SCORE</p>
+          <h3 class="final-score" id="finalScoreVal">0</h3>
+          <p class="score-status" id="scoreStatusVal">Submitting record...</p>
+        </div>
+        <div class="game-over-actions">
+          <button class="btn btn-glow" onclick="restartGame()">PLAY AGAIN</button>
+          <button class="btn btn-secondary" onclick="backToArcade()">BACK TO ARCADE</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
